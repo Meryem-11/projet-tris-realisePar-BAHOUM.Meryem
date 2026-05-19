@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Visualisation des tris</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- ── HERO ── -->
+  <header class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-eyebrow">Algorithmes de Tri</div>
+    <div class="hero-name">Réalisé par : BAHOUM Meryem </div>
+    <h1 class="hero-title">Visualisation  <span>des tris</span></h1>
+    <p class="hero-sub">Saisissez une liste · Choisissez un algorithme · Observez chaque étape en direct</p>
+  </header>
+
+  <main class="container">
+
+    <!-- ── INPUT SECTION ── -->
+    <section class="panel" id="panel-input">
+      <div class="panel-label">01 — Saisir une liste</div>
+      <div class="input-row">
+        <input type="text" id="nums-input"
+               placeholder="ex: 42, 7, 19, 3, 55, 11, 28"
+               value="42, 7, 19, 3, 55, 11, 28"/>
+        <button class="btn" onclick="randomize()">Aléatoire</button>
+        <button class="btn primary" onclick="saveList()">Enregistrer ✓</button>
+      </div>
+      <div id="list-preview" class="list-preview"></div>
+    </section>
+
+    <!-- ── ALGORITHM PICKER ── -->
+    <section class="panel" id="panel-algo">
+      <div class="panel-label">02 — Choisir un algorithme</div>
+      <div class="algo-grid">
+        <button class="algo-btn" data-algo="insertion" onclick="selectAlgo(this)">
+          
+          <span class="algo-name">Insertion</span>
+          <span class="algo-complexity">O(n²)</span>
+        </button>
+        <button class="algo-btn" data-algo="selection" onclick="selectAlgo(this)">
+          
+          <span class="algo-name">Sélection</span>
+          <span class="algo-complexity">O(n²)</span>
+        </button>
+        <button class="algo-btn" data-algo="bubble" onclick="selectAlgo(this)">
+          
+          <span class="algo-name">Bubble</span>
+          <span class="algo-complexity">O(n²)</span>
+        </button>
+        <button class="algo-btn" data-algo="quick" onclick="selectAlgo(this)">
+          
+          <span class="algo-name">QuickSort</span>
+          <span class="algo-complexity">O(n log n)</span>
+        </button>
+        <button class="algo-btn" data-algo="merge" onclick="selectAlgo(this)">
+          
+          <span class="algo-name">MergeSort</span>
+          <span class="algo-complexity">O(n log n)</span>
+        </button>
+        <button class="algo-btn" data-algo="hybrid" onclick="selectAlgo(this)">
+          
+          <span class="algo-name">HybridSort</span>
+          <span class="algo-complexity">O(n log n)</span>
+        </button>
+        <button class="algo-btn wide" data-algo="benchmark" onclick="selectAlgo(this)">
+          
+          <span class="algo-name">Benchmark</span>
+          <span class="algo-complexity">Tous les algos</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ── INFO CARD ── -->
+    <section class="info-card hidden" id="info-card">
+      <div class="info-header">
+        <span class="info-badge" id="info-badge">—</span>
+        <span class="info-title" id="info-title">—</span>
+      </div>
+      <p class="info-desc" id="info-desc"></p>
+      <div class="complexity-row" id="complexity-row"></div>
+    </section>
+
+    <!-- ── VISUALIZER ── -->
+    <section class="panel stage-panel" id="panel-stage">
+      <div class="panel-label">03 — Visualisation</div>
+
+      <div class="stage" id="stage">
+        <div class="stage-empty" id="stage-empty">
+          <div class="empty-icon">◎</div>
+          <div>Enregistrez une liste et choisissez un algorithme pour commencer</div>
+        </div>
+        <div class="bubbles" id="bubbles" style="display:none"></div>
+      </div>
+
+      <!-- Benchmark table -->
+      <div id="benchmark-area" class="hidden"></div>
+
+      <!-- Step log -->
+      <div class="step-log" id="step-log" style="display:none">Prêt à démarrer.</div>
+
+      <!-- Done banner -->
+      <div class="done-banner hidden" id="done-banner">
+        ✓ &nbsp; Tri terminé — liste parfaitement ordonnée !
+      </div>
+
+      <!-- Legend -->
+      <div class="legend hidden" id="legend">
+        <div class="legend-item"><div class="legend-dot normal"></div>Normal</div>
+        <div class="legend-item"><div class="legend-dot comparing"></div>Comparaison</div>
+        <div class="legend-item"><div class="legend-dot swapping"></div>Échange</div>
+        <div class="legend-item"><div class="legend-dot pivot"></div>Pivot</div>
+        <div class="legend-item"><div class="legend-dot sorted"></div>Trié</div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls hidden" id="controls">
+        <div class="controls-left">
+          <button class="btn" onclick="stepBack()">⟨ Préc.</button>
+          <button class="btn primary" id="play-btn" onclick="togglePlay()">▶ Lecture</button>
+          <button class="btn" onclick="stepForward()">Suiv. ⟩</button>
+          <button class="btn danger" onclick="restartSort()">↺ Restart</button>
+        </div>
+        <div class="controls-right">
+          <div class="progress-bar-wrap">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <span class="step-counter" id="step-counter">0 / 0</span>
+        </div>
+      </div>
+
+      <!-- Speed -->
+      <div class="speed-row hidden" id="speed-row">
+        <span class="speed-label">Vitesse</span>
+        <input type="range" min="50" max="1200" value="600" id="speed-slider" oninput="setSpeed(this.value)"/>
+        <span class="speed-val" id="speed-val">600ms</span>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    Sorting Visualizer — BAHOUM Meryem - DLA1
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
